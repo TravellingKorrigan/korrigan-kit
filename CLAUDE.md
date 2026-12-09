@@ -24,6 +24,7 @@ Shared code for the games of **Travelling Korrigan** (travellingkorrigan.com): M
 | `@travellingkorrigan/kit/checks` | tests | `findNetworkUse()`, `translationGaps()` for each game's principles test |
 | `@travellingkorrigan/kit/server` | server | `serveGame({ title, root, umamiWebsiteId })`: the static server with play counts |
 | `@travellingkorrigan/kit/version` | tests, scripts | `versionMismatches()`, `syncVersion()`; also the `korrigan-sync-version` command |
+| `.github/workflows/itch.yml` | CI | a reusable workflow: tests and builds a game, then publishes `dist/` on its itch.io page with butler, at the version in its `package.json` (each game calls it on merge to `main`, with the `BUTLER_API_KEY` secret) |
 
 Browser code is TypeScript in `src/`, compiled to `dist/`, and **`dist/` is committed** (decided by the author): the games install the kit from GitHub without running any script (they may use `ignore-scripts=true`), so there is no `prepare` build. After any change in `src/`, run `npm run build` and commit `dist/` with it; a check on every pull request, and before every tag, fails if `dist/` doesn't match the source. Server and script code is plain JavaScript in `node/`, so it needs no build and no Node type package.
 
