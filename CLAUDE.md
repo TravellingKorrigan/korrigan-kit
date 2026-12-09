@@ -25,7 +25,7 @@ Shared code for the games of **Travelling Korrigan** (travellingkorrigan.com): M
 | `@travellingkorrigan/kit/server` | server | `serveGame({ title, root, umamiWebsiteId })`: the static server with play counts |
 | `@travellingkorrigan/kit/version` | tests, scripts | `versionMismatches()`, `syncVersion()`; also the `korrigan-sync-version` command |
 
-Browser code is TypeScript in `src/`, compiled to `dist/` when the kit is installed (`prepare`). Server and script code is plain JavaScript in `node/`, so it needs no build and no Node type package.
+Browser code is TypeScript in `src/`, compiled to `dist/`, and **`dist/` is committed** (decided by the author): the games install the kit from GitHub without running any script (they may use `ignore-scripts=true`), so there is no `prepare` build. After any change in `src/`, run `npm run build` and commit `dist/` with it; a check on every pull request, and before every tag, fails if `dist/` doesn't match the source. Server and script code is plain JavaScript in `node/`, so it needs no build and no Node type package.
 
 ## How games use it
 

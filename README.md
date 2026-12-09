@@ -46,7 +46,8 @@ See `CLAUDE.md` for the full list.
 ## Develop
 
 ```sh
-npm install   # also builds dist/
+npm install   # dependencies for working on the kit
+npm run build # compile src/ to dist/; commit dist/ with every change (CI checks it matches)
 npm test
 npm run typecheck
 ```
