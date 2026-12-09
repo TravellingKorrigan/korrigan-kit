@@ -43,6 +43,27 @@ serveGame({ title: 'Menhir Shepherd', root: new URL('./dist/', import.meta.url),
 
 See `CLAUDE.md` for the full list.
 
+## Publish on itch.io
+
+`.github/workflows/itch.yml` is a reusable workflow: it tests and builds a game, then publishes `dist/` on its itch.io page with [butler](https://itch.io/docs/butler/), at the version in its `package.json`. In each game, `.github/workflows/itch.yml`:
+
+```yaml
+name: Publish on itch.io
+on:
+  push:
+    branches: [main]
+concurrency: itch
+jobs:
+  itch:
+    uses: TravellingKorrigan/korrigan-kit/.github/workflows/itch.yml@v0.3.0
+    with:
+      game: TravellingKorrigan/menhir-mahjong
+    secrets:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+```
+
+The itch.io page must exist (kind: HTML), and the repository needs the `BUTLER_API_KEY` secret (an itch.io API key). Without it, the workflow builds but publishes nothing. butler runs only in CI: nothing of it ships in a game.
+
 ## Develop
 
 ```sh

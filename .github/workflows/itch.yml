@@ -1,0 +1,64 @@
+# Publishes a game's web build on itch.io with butler. Each game calls it from its own workflow
+# on every merge to main (see the README), pinned to a kit tag:
+#
+#   jobs:
+#     itch:
+#       uses: TravellingKorrigan/korrigan-kit/.github/workflows/itch.yml@vX.Y.Z
+#       with:
+#         game: TravellingKorrigan/menhir-mahjong
+#       secrets:
+#         BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+#
+# It installs, tests and builds the game, then pushes dist/ to the itch.io page's channel with the
+# version from package.json, so the page always carries the version the menu shows. butler only
+# uploads what changed. Without the BUTLER_API_KEY secret it builds but publishes nothing.
+# butler runs only here, in CI: nothing of it ever ships in a game.
+name: Publish on itch.io
+
+on:
+  workflow_call:
+    inputs:
+      game:
+        description: The itch.io page, as user/game (e.g. TravellingKorrigan/menhir-mahjong).
+        required: true
+        type: string
+      channel:
+        description: The itch.io channel. html5 is the web build played on the page.
+        required: false
+        type: string
+        default: html5
+      dir:
+        description: The folder to publish, as built by npm run build.
+        required: false
+        type: string
+        default: dist
+    secrets:
+      BUTLER_API_KEY:
+        required: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run build
+      - name: Push to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          if [ -z "$BUTLER_API_KEY" ]; then
+            echo "::notice::No BUTLER_API_KEY secret: built, but nothing published on itch.io."
+            exit 0
+          fi
+          version="$(node -p "require('./package.json').version")"
+          curl -sSfL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler
+          chmod +x butler/butler
+          ./butler/butler -V
+          ./butler/butler push "${{ inputs.dir }}" "${{ inputs.game }}:${{ inputs.channel }}" --userversion "$version"
+          echo "Published ${{ inputs.game }}:${{ inputs.channel }} $version on itch.io."
