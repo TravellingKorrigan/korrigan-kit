@@ -1,5 +1,5 @@
 # Every merge to main gets the tag of its package.json version (vX.Y.Z), so games can pin it.
-# Tests run first: a version that fails them is never tagged. If the tag already exists (a merge
+# Tests run first, and dist/ must match the source: a version that fails either is never tagged. If the tag already exists (a merge
 # that didn't bump the version), nothing happens.
 name: Tag version
 
@@ -23,6 +23,14 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - name: dist/ matches the source
+        run: |
+          npm run build
+          if [ -n "$(git status --porcelain -- dist)" ]; then
+            git status --short -- dist
+            echo "dist/ is out of date: run npm run build and commit dist/."
+            exit 1
+          fi
       - name: Tag the version
         run: |
           tag="v$(node -p "require('./package.json').version")"
